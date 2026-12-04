@@ -4,5 +4,11 @@
         "nama": "sastra",
         "no_hp": "08112345678",
         "alamat": "Tabanan"
+    },
+    {
+        "id": "C002",
+        "nama": "Sastra",
+        "no_hp": "0812345678",
+        "alamat": "Denpasar"
     }
 ]
