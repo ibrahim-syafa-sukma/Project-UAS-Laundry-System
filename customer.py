@@ -1,44 +1,43 @@
-
 import json
 import os
 
 FILE_NAME = "customers.json"
 
 
+
 def load_customers():
-    # kalau file belum ada, buat file baru yang isinya list kosong
     if not os.path.exists(FILE_NAME):
         save_customers([])
         return []
 
     try:
-        with open(FILE_NAME, "r") as file:
-            customers = json.load(file)
+        file = open(FILE_NAME, "r")
+        customers = json.load(file)
+        file.close()
         return customers
-    except json.JSONDecodeError:
-        print("Isi customers.json rusak, data dianggap kosong.")
-        return []
-    except IOError:
-        print("File customers.json tidak bisa dibuka.")
+    except:
+        print("Gagal membaca customers.json, data dianggap kosong.")
         return []
 
 
 def save_customers(customers):
     try:
-        with open(FILE_NAME, "w") as file:
-            json.dump(customers, file, indent=4)
-    except IOError:
+        file = open(FILE_NAME, "w")
+        json.dump(customers, file, indent=4)
+        file.close()
+    except:
         print("Gagal menyimpan data ke customers.json")
 
 
 def generate_customer_id(customers):
-    # cari nomor terbesar dulu, lalu tambah 1 -> C001, C002, dst
     terbesar = 0
     for c in customers:
         nomor = int(c["id"][1:])
         if nomor > terbesar:
             terbesar = nomor
-    return "C" + str(terbesar + 1).zfill(3)
+    nomor_baru = terbesar + 1
+    return "C" + str(nomor_baru).zfill(3)
+
 
 
 def input_nama(pesan):
@@ -50,16 +49,22 @@ def input_nama(pesan):
             return nama
 
 
+def cek_hp(hp):
+    if not hp.isdigit():
+        print("Nomor HP harus berupa angka saja!")
+        return False
+    if len(hp) < 10 or len(hp) > 13:
+        print("Nomor HP harus 10 sampai 13 digit!")
+        return False
+    return True
+
+
 def input_hp(pesan):
     while True:
         hp = input(pesan).strip()
         if hp == "":
             print("Nomor HP tidak boleh kosong!")
-        elif not hp.isdigit():
-            print("Nomor HP harus berupa angka saja!")
-        elif len(hp) < 10 or len(hp) > 13:
-            print("Nomor HP harus 10 sampai 13 digit!")
-        else:
+        elif cek_hp(hp):
             return hp
 
 
@@ -72,13 +77,14 @@ def input_alamat(pesan):
             return alamat
 
 
-def cari_by_id(customers, customer_id):
-    # return data pelanggan (dictionary), kalau tidak ada return None
-    # function ini juga bisa dipakai order.py
+
+def get_customer(customer_id):
+    customers = load_customers()
     for c in customers:
-        if c["id"].upper() == customer_id.upper():
+        if c["id"].upper() == customer_id.strip().upper():
             return c
     return None
+
 
 
 def print_customer(c):
@@ -86,27 +92,28 @@ def print_customer(c):
     print("Nama   :", c["nama"])
     print("No HP  :", c["no_hp"])
     print("Alamat :", c["alamat"])
-    print("-" * 30)
+    print("-" * 32)
+
 
 
 def add_customer():
     print("\n=== TAMBAH PELANGGAN ===")
     customers = load_customers()
 
-    nama = input_nama("Nama     : ")
-    hp = input_hp("No HP    : ")
-    alamat = input_alamat("Alamat   : ")
+    nama = input_nama("Nama   : ")
+    hp = input_hp("No HP  : ")
+    alamat = input_alamat("Alamat : ")
 
-    new_customer = {
+    pelanggan_baru = {
         "id": generate_customer_id(customers),
         "nama": nama,
         "no_hp": hp,
         "alamat": alamat
     }
 
-    customers.append(new_customer)
+    customers.append(pelanggan_baru)
     save_customers(customers)
-    print("Pelanggan berhasil ditambahkan dengan ID", new_customer["id"])
+    print("Pelanggan berhasil ditambahkan! ID:", pelanggan_baru["id"])
 
 
 def show_customers():
@@ -126,7 +133,7 @@ def show_customers():
 
 
 def edit_customer():
-    print("\n=== UBAH DATA PELANGGAN ===")
+    print("\n=== EDIT DATA PELANGGAN ===")
     customers = load_customers()
 
     if len(customers) == 0:
@@ -134,7 +141,7 @@ def edit_customer():
         return
 
     customer_id = input("Masukkan ID pelanggan: ").strip()
-    c = cari_by_id(customers, customer_id)
+    c = get_customer(customer_id)
 
     if c is None:
         print("Pelanggan dengan ID tersebut tidak ditemukan.")
@@ -142,28 +149,32 @@ def edit_customer():
 
     print("Data saat ini:")
     print_customer(c)
-    print("Kosongkan (langsung Enter) kalau tidak ingin mengubah.")
+    print("Kosongkan (tekan Enter) kalau tidak ingin diubah.")
 
     nama_baru = input("Nama baru   : ").strip()
-    if nama_baru != "":
-        c["nama"] = nama_baru
-
-    # nomor HP tetap dicek kalau diisi
-    while True:
+    hp_baru = input("No HP baru  : ").strip()
+    while hp_baru != "" and not cek_hp(hp_baru):
         hp_baru = input("No HP baru  : ").strip()
-        if hp_baru == "":
-            break
-        if not hp_baru.isdigit():
-            print("Nomor HP harus berupa angka saja!")
-        elif len(hp_baru) < 10 or len(hp_baru) > 13:
-            print("Nomor HP harus 10 sampai 13 digit!")
-        else:
-            c["no_hp"] = hp_baru
-            break
-
     alamat_baru = input("Alamat baru : ").strip()
-    if alamat_baru != "":
-        c["alamat"] = alamat_baru
+
+    if nama_baru == "" and hp_baru == "" and alamat_baru == "":
+        print("Tidak ada yang diubah.")
+        return
+
+    yakin = input("Simpan perubahan? (y/n): ").strip().lower()
+    if yakin != "y":
+        print("Perubahan dibatalkan.")
+        return
+
+    
+    for data in customers:
+        if data["id"] == c["id"]:
+            if nama_baru != "":
+                data["nama"] = nama_baru
+            if hp_baru != "":
+                data["no_hp"] = hp_baru
+            if alamat_baru != "":
+                data["alamat"] = alamat_baru
 
     save_customers(customers)
     print("Data pelanggan berhasil diubah.")
@@ -178,7 +189,7 @@ def delete_customer():
         return
 
     customer_id = input("Masukkan ID pelanggan: ").strip()
-    c = cari_by_id(customers, customer_id)
+    c = get_customer(customer_id)
 
     if c is None:
         print("Pelanggan dengan ID tersebut tidak ditemukan.")
@@ -188,8 +199,11 @@ def delete_customer():
     yakin = input("Yakin ingin menghapus? (y/n): ").strip().lower()
 
     if yakin == "y":
-        customers.remove(c)
-        save_customers(customers)
+        customers_baru = []
+        for data in customers:
+            if data["id"] != c["id"]:
+                customers_baru.append(data)
+        save_customers(customers_baru)
         print("Pelanggan berhasil dihapus.")
     else:
         print("Penghapusan dibatalkan.")
@@ -199,36 +213,39 @@ def search_customer():
     print("\n=== CARI PELANGGAN ===")
     customers = load_customers()
 
-    keyword = input("Masukkan ID atau nama: ").strip().lower()
-    if keyword == "":
-        print("Kata kunci tidak boleh kosong!")
+    kata = input("Masukkan ID atau nama: ").strip().lower()
+    if kata == "":
+        print("Kata pencarian tidak boleh kosong!")
         return
 
     hasil = []
     for c in customers:
-        if keyword == c["id"].lower() or keyword in c["nama"].lower():
+        if kata == c["id"].lower() or kata in c["nama"].lower():
             hasil.append(c)
 
     if len(hasil) == 0:
         print("Data pelanggan tidak ditemukan.")
     else:
         print("Ditemukan", len(hasil), "pelanggan:")
-        print("-" * 30)
+        print("-" * 32)
         for c in hasil:
             print_customer(c)
 
 
+
 def customer_menu():
     while True:
-        print("\n===== CUSTOMER MANAGEMENT =====")
-        print("1. Tambah pelanggan")
-        print("2. Lihat semua pelanggan")
-        print("3. Ubah data pelanggan")
-        print("4. Hapus pelanggan")
-        print("5. Cari pelanggan")
-        print("0. Kembali ke menu utama")
-
-        pilihan = input("Pilih menu: ").strip()
+        print("\n================================")
+        print("       CUSTOMER MANAGEMENT")
+        print("================================")
+        print("1. Tambah Pelanggan")
+        print("2. Lihat Daftar Pelanggan")
+        print("3. Edit Data Pelanggan")
+        print("4. Hapus Pelanggan")
+        print("5. Cari Pelanggan")
+        print("0. Kembali ke Menu Utama")
+        print("================================")
+        pilihan = input("Pilih Menu: ").strip()
 
         if pilihan == "1":
             add_customer()
@@ -243,9 +260,7 @@ def customer_menu():
         elif pilihan == "0":
             break
         else:
-            print("Pilihan tidak valid, coba lagi.")
+            print("Pilihan tidak valid, silakan coba lagi.")
 
-
-# supaya file ini bisa dites sendiri tanpa main.py
 if __name__ == "__main__":
     customer_menu()
