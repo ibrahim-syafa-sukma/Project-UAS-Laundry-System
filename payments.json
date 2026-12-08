@@ -1,0 +1,23 @@
+[
+    {
+        "id_transaksi": "TRX-0001",
+        "nama_pelanggan": "alma",
+        "deskripsi": "baju 1kg",
+        "total_tagihan": 14300.0,
+        "total_dibayar": 14300.0,
+        "sisa_tagihan": 0.0,
+        "status": "DIBATALKAN",
+        "riwayat_pembayaran": [
+            {
+                "tanggal": "2026-12-08 10:12:49",
+                "jenis": "Pelunasan Awal",
+                "nominal": 14300.0
+            },
+            {
+                "tanggal": "2026-12-08 10:16:39",
+                "jenis": "Pembatalan (Tanpa keterangan)",
+                "nominal": 0.0
+            }
+        ]
+    }
+]

@@ -185,9 +185,10 @@ def jalankan_menu_pembayaran(nama_file=DEFAULT_FILE):
         print("2. Proses Pelunasan Tagihan")
         print("3. Lihat Detail Transaksi (berdasarkan ID)")
         print("4. Lihat Semua Daftar Transaksi")
+        print("5. Batalkan Transaksi")
         print("0. Keluar")
 
-        pilihan = input("Pilih menu (0-4): ").strip()
+        pilihan = input("Pilih menu (0-5): ").strip()
 
         if pilihan == "1":
             try:
@@ -244,13 +245,47 @@ def jalankan_menu_pembayaran(nama_file=DEFAULT_FILE):
         elif pilihan == "4":
             tampilkan_semua_transaksi(nama_file)
 
+        elif pilihan == "5":
+            id_trx = input("Masukkan ID Transaksi yang akan dibatalkan: ").strip()
+            alasan = input("Alasan pembatalan (opsional): ").strip()
+            try:
+                hasil = batalkan_transaksi(id_trx, alasan, nama_file)
+                print("[Sukses] Transaksi berhasil dibatalkan.")
+                tampilkan_detail_transaksi(hasil)
+            except (ValueError, LookupError) as e:
+                print(f"[Error] {e}\n")
+
         elif pilihan == "0":
             print("Keluar dari menu pembayaran.")
             break
 
         else:
-            print("[Error] Pilihan tidak tersedia. Silakan pilih 0-4.\n")
+            print("[Error] Pilihan tidak tersedia. Silakan pilih 0-5.\n")
 
+        
+
+def batalkan_transaksi(id_transaksi, alasan, nama_file=DEFAULT_FILE):
+    """Mengubah status transaksi menjadi DIBATALKAN tanpa menghapus riwayat JSON."""
+    daftar_transaksi = muat_data_pembayaran(nama_file)
+    transaksi = cari_transaksi(daftar_transaksi, id_transaksi)
+
+    if not transaksi:
+        raise LookupError(f"Transaksi '{id_transaksi}' tidak ditemukan.")
+    if transaksi["status"] == "DIBATALKAN":
+        raise ValueError("Transaksi ini sudah dibatalkan sebelumnya.")
+
+    transaksi["status"] = "DIBATALKAN"
+    transaksi["sisa_tagihan"] = 0.0
+    transaksi["riwayat_pembayaran"].append({
+        "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "jenis": f"Pembatalan ({alasan.strip() or 'Tanpa keterangan'})",
+        "nominal": 0.0
+    })
+
+    simpan_data_pembayaran(daftar_transaksi, nama_file)
+    return transaksi
 
 if __name__ == "__main__":
     jalankan_menu_pembayaran()
+
+    
