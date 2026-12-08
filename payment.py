@@ -5,9 +5,6 @@ from datetime import datetime
 DEFAULT_FILE = "payments.json"
 
 
-# ==========================================
-# FILE HANDLING (JSON)
-# ==========================================
 def muat_data_pembayaran(nama_file=DEFAULT_FILE):
     """Membaca data transaksi dari file JSON. Mengembalikan list kosong jika file belum ada."""
     if not os.path.exists(nama_file):
@@ -32,9 +29,7 @@ def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
         return False
 
 
-# ==========================================
-# LOGIKA PERHITUNGAN & VALIDASI
-# ==========================================
+
 def hitung_total_pembayaran(harga_dasar, pajak_persen=0.0, diskon=0.0):
     """Menghitung total akhir setelah dikurangi diskon dan ditambah pajak."""
     if harga_dasar < 0 or pajak_persen < 0 or diskon < 0:
@@ -60,9 +55,7 @@ def cari_transaksi(daftar_transaksi, id_transaksi):
     return None
 
 
-# ==========================================
-# PENCATATAN & PELUNASAN TRANSAKSI
-# ==========================================
+
 def catat_pembayaran_baru(nama_pelanggan, deskripsi, total_tagihan, jumlah_bayar, nama_file=DEFAULT_FILE):
     """
     Mencatat transaksi baru (mendukung Uang Muka / DP maupun Lunas langsung)
@@ -130,9 +123,7 @@ def proses_pelunasan(id_transaksi, jumlah_bayar, nama_file=DEFAULT_FILE):
     return transaksi
 
 
-# ==========================================
-# TAMPILAN DETAIL TRANSAKSI (CLI)
-# ==========================================
+
 def tampilkan_detail_transaksi(transaksi):
     """Menampilkan rincian lengkap satu transaksi ke terminal."""
     print("\n" + "=" * 48)
@@ -173,9 +164,6 @@ def tampilkan_semua_transaksi(nama_file=DEFAULT_FILE):
     print("=" * 76 + "\n")
 
 
-# ==========================================
-# HELPER VALIDASI INPUT CLI & MENU MODUL
-# ==========================================
 def input_angka_valid(pesan, minimal=0.0):
     """Memastikan input pengguna berupa angka valid sesuai batas minimum."""
     while True:
