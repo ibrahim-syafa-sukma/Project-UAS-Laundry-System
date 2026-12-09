@@ -2,21 +2,21 @@
     {
         "id_transaksi": "TRX-0001",
         "nama_pelanggan": "alma",
-        "deskripsi": "ferrari",
-        "total_tagihan": 4000.0,
-        "total_dibayar": 4000.0,
+        "deskripsi": "baju 1kg",
+        "total_tagihan": 15750.0,
+        "total_dibayar": 15750.0,
         "sisa_tagihan": 0.0,
         "status": "LUNAS",
         "riwayat_pembayaran": [
             {
-                "tanggal": "2026-12-01 09:50:03",
+                "tanggal": "2026-12-09 13:48:34",
                 "jenis": "Uang Muka (DP)",
-                "nominal": 3900.0
+                "nominal": 10000.0
             },
             {
-                "tanggal": "2026-12-01 09:51:58",
+                "tanggal": "2026-12-09 13:48:57",
                 "jenis": "Pelunasan",
-                "nominal": 100.0
+                "nominal": 5750.0
             }
         ]
     }

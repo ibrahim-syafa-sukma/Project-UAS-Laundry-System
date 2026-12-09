@@ -1,14 +1,8 @@
 [
     {
-        "id": "C001",
-        "nama": "sastra",
-        "no_hp": "08112345678",
-        "alamat": "Tabanan"
-    },
-    {
-        "id": "C002",
+        "id": "001",
         "nama": "Sastra",
-        "no_hp": "0812345678",
+        "no_hp": "08123456789",
         "alamat": "Denpasar"
     }
 ]

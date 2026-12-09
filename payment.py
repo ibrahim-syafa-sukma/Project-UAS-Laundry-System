@@ -5,9 +5,6 @@ from datetime import datetime
 DEFAULT_FILE = "payments.json"
 
 
-# ==========================================
-# FILE HANDLING (JSON)
-# ==========================================
 def muat_data_pembayaran(nama_file=DEFAULT_FILE):
     """Membaca data transaksi dari file JSON. Mengembalikan list kosong jika file belum ada."""
     if not os.path.exists(nama_file):
@@ -32,9 +29,6 @@ def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
         return False
 
 
-# ==========================================
-# LOGIKA PERHITUNGAN & VALIDASI
-# ==========================================
 def hitung_total_pembayaran(harga_dasar, pajak_persen=0.0, diskon=0.0):
     """Menghitung total akhir setelah dikurangi diskon dan ditambah pajak."""
     if harga_dasar < 0 or pajak_persen < 0 or diskon < 0:
@@ -53,16 +47,13 @@ def buat_id_transaksi(daftar_transaksi):
 
 
 def cari_transaksi(daftar_transaksi, id_transaksi):
-    """Mencari dictionary transaksi berdasarkan ID."""
+    """Mencari transaksi berdasarkan ID (tidak peka huruf besar/kecil)."""
     for trx in daftar_transaksi:
-        if trx.get("id_transaksi", "").upper() == id_transaksi.strip().upper():
+        if trx["id_transaksi"].lower() == id_transaksi.lower():
             return trx
     return None
 
 
-# ==========================================
-# PENCATATAN & PELUNASAN TRANSAKSI
-# ==========================================
 def catat_pembayaran_baru(nama_pelanggan, deskripsi, total_tagihan, jumlah_bayar, nama_file=DEFAULT_FILE):
     """
     Mencatat transaksi baru (mendukung Uang Muka / DP maupun Lunas langsung)
@@ -103,36 +94,32 @@ def catat_pembayaran_baru(nama_pelanggan, deskripsi, total_tagihan, jumlah_bayar
 
 
 def proses_pelunasan(id_transaksi, jumlah_bayar, nama_file=DEFAULT_FILE):
-    """Mencatat pembayaran lanjutan atau pelunasan untuk transaksi berstatus DP."""
+    """Menambahkan pembayaran cicilan/pelunasan pada transaksi DP yang sudah ada."""
     daftar_transaksi = muat_data_pembayaran(nama_file)
-    transaksi = cari_transaksi(daftar_transaksi, id_transaksi)
+    trx = cari_transaksi(daftar_transaksi, id_transaksi)
 
-    if not transaksi:
-        raise LookupError(f"Transaksi dengan ID '{id_transaksi}' tidak ditemukan.")
-    if transaksi["status"] == "LUNAS":
+    if not trx:
+        raise LookupError(f"Transaksi '{id_transaksi}' tidak ditemukan.")
+    if trx["status"] == "LUNAS":
         raise ValueError("Transaksi ini sudah berstatus LUNAS.")
-    if jumlah_bayar <= 0 or jumlah_bayar > transaksi["sisa_tagihan"]:
-        raise ValueError(
-            f"Nominal pembayaran harus antara Rp1 hingga Rp{transaksi['sisa_tagihan']:,.2f}."
-        )
+    if jumlah_bayar <= 0 or jumlah_bayar > trx["sisa_tagihan"]:
+        raise ValueError(f"Nominal bayar harus lebih dari 0 dan maksimal Rp {trx['sisa_tagihan']:,.2f}.")
 
-    transaksi["total_dibayar"] = round(transaksi["total_dibayar"] + jumlah_bayar, 2)
-    transaksi["sisa_tagihan"] = round(transaksi["total_tagihan"] - transaksi["total_dibayar"], 2)
-    transaksi["status"] = "LUNAS" if transaksi["sisa_tagihan"] == 0 else "DP (UANG MUKA)"
+    trx["total_dibayar"] = round(trx["total_dibayar"] + jumlah_bayar, 2)
+    trx["sisa_tagihan"] = round(trx["total_tagihan"] - trx["total_dibayar"], 2)
+    trx["status"] = "LUNAS" if trx["sisa_tagihan"] == 0 else "DP (UANG MUKA)"
 
-    transaksi["riwayat_pembayaran"].append({
-        "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "jenis": "Pelunasan" if transaksi["sisa_tagihan"] == 0 else "Cicilan / Tambahan DP",
+    waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    trx["riwayat_pembayaran"].append({
+        "tanggal": waktu_sekarang,
+        "jenis": "Pelunasan" if trx["sisa_tagihan"] == 0 else "DP",
         "nominal": round(jumlah_bayar, 2)
     })
 
     simpan_data_pembayaran(daftar_transaksi, nama_file)
-    return transaksi
+    return trx
 
 
-# ==========================================
-# TAMPILAN DETAIL TRANSAKSI (CLI)
-# ==========================================
 def tampilkan_detail_transaksi(transaksi):
     """Menampilkan rincian lengkap satu transaksi ke terminal."""
     print("\n" + "=" * 48)
@@ -173,9 +160,6 @@ def tampilkan_semua_transaksi(nama_file=DEFAULT_FILE):
     print("=" * 76 + "\n")
 
 
-# ==========================================
-# HELPER VALIDASI INPUT CLI & MENU MODUL
-# ==========================================
 def input_angka_valid(pesan, minimal=0.0):
     """Memastikan input pengguna berupa angka valid sesuai batas minimum."""
     while True:
@@ -194,12 +178,11 @@ def jalankan_menu_pembayaran(nama_file=DEFAULT_FILE):
     while True:
         print("=== SISTEM MANAJEMEN PEMBAYARAN ===")
         print("1. Catat Pembayaran Baru (DP / Lunas)")
-        print("2. Proses Pelunasan Tagihan")
-        print("3. Lihat Detail Transaksi (berdasarkan ID)")
-        print("4. Lihat Semua Daftar Transaksi")
+        print("2. Proses Pelunasan Transaksi")
+        print("3. Lihat Semua Daftar Transaksi")
         print("0. Keluar")
 
-        pilihan = input("Pilih menu (0-4): ").strip()
+        pilihan = input("Pilih menu (0-3): ").strip()
 
         if pilihan == "1":
             try:
@@ -245,23 +228,14 @@ def jalankan_menu_pembayaran(nama_file=DEFAULT_FILE):
                 print(f"[Error] {e}\n")
 
         elif pilihan == "3":
-            id_trx = input("Masukkan ID Transaksi (contoh: TRX-0001): ").strip()
-            daftar = muat_data_pembayaran(nama_file)
-            trx = cari_transaksi(daftar, id_trx)
-            if trx:
-                tampilkan_detail_transaksi(trx)
-            else:
-                print(f"[Error] Transaksi '{id_trx}' tidak ditemukan.\n")
-
-        elif pilihan == "4":
             tampilkan_semua_transaksi(nama_file)
 
         elif pilihan == "0":
-            print("Keluar dari menu pembayaran.")
+            print("Terima kasih telah menggunakan sistem ini. Sampai jumpa!")
             break
 
         else:
-            print("[Error] Pilihan tidak tersedia. Silakan pilih 0-4.\n")
+            print("[Error] Pilihan tidak tersedia. Silakan pilih 0-3.\n")
 
 
 if __name__ == "__main__":
