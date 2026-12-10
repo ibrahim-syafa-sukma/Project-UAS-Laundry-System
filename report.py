@@ -2,7 +2,6 @@ import json
 from datetime import datetime
 
 
-# Membaca data dari file JSON
 def baca_data(nama_file):
     try:
         with open(nama_file, "r") as file:
@@ -13,8 +12,6 @@ def baca_data(nama_file):
     except json.JSONDecodeError:
         return []
 
-
-# Format angka jadi rupiah, contoh: 50000 -> Rp 50.000
 def rupiah(angka):
     try:
         return "Rp " + f"{int(float(angka)):,}".replace(",", ".")
@@ -22,7 +19,6 @@ def rupiah(angka):
         return f"Rp {angka}"
 
 
-# Menggabungkan data pesanan dan pembayaran
 def siapkan_transaksi():
     pesanan = baca_data("orders.json")
     pembayaran = baca_data("payments.json")
@@ -53,7 +49,6 @@ def siapkan_transaksi():
     return hasil
 
 
-# Membuat isi laporan sebagai list baris teks
 def bangun_laporan(transaksi, judul, tampilkan_detail=True):
     baris = []
     baris.append("")
@@ -100,10 +95,9 @@ def bangun_laporan(transaksi, judul, tampilkan_detail=True):
     return baris
 
 
-# Menyimpan laporan ke file .txt (nama file memakai tanggal & jam)
 def simpan_laporan(baris):
     nama_file = "laporan_" + datetime.now().strftime("%Y-%M-%D_%H%M%S") + ".txt"
-    with open(nama_file, "wj", encoding="utf-8") as file:
+    with open(nama_file, "w", encoding="utf-8") as file:
         file.write("\n".join(baris) + "\n")
     print(f"\nLaporan berhasil disimpan ke file: {nama_file}")
 
@@ -112,12 +106,11 @@ def cetak(baris):
     print("\n".join(baris))
 
 
-# Menu utama laporan
 def tampilkan_laporan():
-    laporan_terakhir = None  # laporan yang terakhir ditampilkan
+    laporan_terakhir = None  
 
     while True:
-        transaksi = siapkan_transaksi()  # dimuat ulang agar data selalu terbaru
+        transaksi = siapkan_transaksi()  
 
         print("\n========== MENU LAPORAN ==========")
         print("1. Tampilkan semua transaksi")
@@ -166,7 +159,7 @@ def tampilkan_laporan():
             break
 
         else:
-            print("Pilihan tidak valid, masukkan angka 0-5.")
+            print("Pilihan tidak valid, masukkan angka 0-6.")
 
 
 if __name__ == "__main__":
