@@ -103,7 +103,7 @@ def bangun_laporan(transaksi, judul, tampilkan_detail=True):
 # Menyimpan laporan ke file .txt (nama file memakai tanggal & jam)
 def simpan_laporan(baris):
     nama_file = "laporan_" + datetime.now().strftime("%Y-%M-%D_%H%M%S") + ".txt"
-    with open(nama_file, "w", encoding="utf-8") as file:
+    with open(nama_file, "wj", encoding="utf-8") as file:
         file.write("\n".join(baris) + "\n")
     print(f"\nLaporan berhasil disimpan ke file: {nama_file}")
 
