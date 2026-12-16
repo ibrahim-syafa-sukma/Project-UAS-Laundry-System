@@ -4,5 +4,17 @@
         "nama": "Sastra",
         "no_hp": "08123456789",
         "alamat": "Denpasar"
+    },
+    {
+        "id": "002",
+        "nama": "Dimas",
+        "no_hp": "0812346678",
+        "alamat": "denpasar"
+    },
+    {
+        "id": "003",
+        "nama": "DImas",
+        "no_hp": "62132454623",
+        "alamat": "Denapsar"
     }
 ]
