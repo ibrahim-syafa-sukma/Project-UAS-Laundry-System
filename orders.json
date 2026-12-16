@@ -1,0 +1,24 @@
+[
+    {
+        "id": "001",
+        "id_pelanggan": "003",
+        "nama_pelanggan": "DImas",
+        "layanan": "Cuci Setrika",
+        "berat_kg": 3.0,
+        "harga_per_kg": 7000,
+        "total": 21000,
+        "tanggal": "2026-12-16 13:38",
+        "status": "Proses"
+    },
+    {
+        "id": "002",
+        "id_pelanggan": "004",
+        "nama_pelanggan": "dimas",
+        "layanan": "Cuci Setrika",
+        "berat_kg": 3.0,
+        "harga_per_kg": 7000,
+        "total": 21000,
+        "tanggal": "2026-12-16 13:44",
+        "status": "Proses"
+    }
+]
