@@ -1,8 +1,8 @@
 import json
 from datetime import datetime
-from customer import baca_data as baca_pelanggan   # ambil data dari customer.py
+from customer import baca_data as baca_pelanggan  
 
-# Daftar layanan laundry: nomor -> (nama layanan, harga per kg)
+
 DAFTAR_LAYANAN = {
     "1": ("Cuci Kering", 5000),
     "2": ("Cuci Setrika", 7000),
@@ -60,14 +60,14 @@ def input_berat():
             print("Berat harus berupa angka!")
 
 
-# ===== FITUR 1: TAMBAH ORDER =====
+
 def tambah_order():
     print("=== TAMBAH ORDER ===")
 
-    # 1. Pilih pelanggan (data dari customer.py)
+    
     id_cari = input("Masukkan ID pelanggan: ").strip()
     if id_cari.isdigit():
-        id_cari = id_cari.zfill(3)   # ketik 1 otomatis jadi 001
+        id_cari = id_cari.zfill(3)
 
     pelanggan = cari_pelanggan(id_cari)
     if pelanggan is None:
@@ -76,7 +76,7 @@ def tambah_order():
 
     print("Pelanggan:", pelanggan["nama"], "-", pelanggan["no_hp"])
 
-    # 2. Pilih layanan
+    
     print("\nPilih layanan:")
     for nomor in DAFTAR_LAYANAN:
         nama_layanan, harga = DAFTAR_LAYANAN[nomor]
@@ -89,11 +89,11 @@ def tambah_order():
 
     nama_layanan, harga_per_kg = DAFTAR_LAYANAN[pilihan]
 
-    # 3. Input berat dan hitung total
+    
     berat = input_berat()
     total = int(berat * harga_per_kg)
 
-    # 4. Simpan order
+    
     data_order = baca_order()
     id_baru = buat_id_order(data_order)
 
@@ -119,7 +119,7 @@ def tambah_order():
     print("Total    : Rp", total)
 
 
-# ===== FITUR 2: LIHAT DAFTAR ORDER =====
+
 def tampilkan_order():
     print("=== DAFTAR ORDER ===")
     data_order = baca_order()
@@ -143,7 +143,7 @@ def tampilkan_order():
     print("Total order:", len(data_order))
 
 
-# ===== MENU ORDER =====
+
 def order_menu():
     while True:
         print("\n================================")
@@ -165,6 +165,6 @@ def order_menu():
             print("Pilihan tidak valid, silakan coba lagi.")
 
 
-# dijalankan hanya kalau file ini dibuka langsung (python order.py)
+
 if __name__ == "__main__":
     order_menu()
