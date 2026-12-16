@@ -19,5 +19,26 @@
                 "nominal": 5750.0
             }
         ]
+    },
+    {
+        "id_transaksi": "TRX-0002",
+        "nama_pelanggan": "alma",
+        "deskripsi": "baju 1kg",
+        "total_tagihan": 14990.0,
+        "total_dibayar": 14990.0,
+        "sisa_tagihan": 0.0,
+        "status": "LUNAS",
+        "riwayat_pembayaran": [
+            {
+                "tanggal": "2026-12-16 13:59:13",
+                "jenis": "Uang Muka (DP)",
+                "nominal": 10000.0
+            },
+            {
+                "tanggal": "2026-12-16 13:59:55",
+                "jenis": "Pelunasan",
+                "nominal": 4990.0
+            }
+        ]
     }
 ]
