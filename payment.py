@@ -1,12 +1,13 @@
 import json
 import os
 from datetime import datetime
+from order import baca_order, simpan_order
 
 DEFAULT_FILE = "payments.json"
 
 
 def muat_data_pembayaran(nama_file=DEFAULT_FILE):
-    """Membaca data transaksi dari file JSON."""
+    """Membaca data transaksi pembayaran dari file JSON."""
     if not os.path.exists(nama_file):
         return []
     try:
@@ -18,7 +19,7 @@ def muat_data_pembayaran(nama_file=DEFAULT_FILE):
 
 
 def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
-    """Menyimpan daftar transaksi ke dalam file JSON."""
+    """Menyimpan daftar transaksi pembayaran ke dalam file JSON."""
     try:
         with open(nama_file, "w", encoding="utf-8") as file:
             json.dump(daftar_transaksi, file, indent=4, ensure_ascii=False)
@@ -28,157 +29,204 @@ def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
         return False
 
 
-def hitung_total_pembayaran(harga_dasar, pajak_persen=0.0, diskon=0.0):
-    """Menghitung total akhir setelah diskon dan pajak."""
-    if harga_dasar < 0 or pajak_persen < 0 or diskon < 0:
-        raise ValueError("Harga, pajak, dan diskon tidak boleh negatif.")
-    subtotal = max(0.0, harga_dasar - diskon)
-    total_akhir = subtotal + (subtotal * (pajak_persen / 100.0))
-    return round(total_akhir, 2)
-
-
-def catat_pembayaran_baru(nama_pelanggan, deskripsi, total_tagihan, jumlah_bayar, nama_file=DEFAULT_FILE):
-    """FITUR 1: Mencatat transaksi pembayaran baru (DP atau Lunas)."""
-    if not nama_pelanggan.strip():
-        raise ValueError("Nama pelanggan tidak boleh kosong.")
-    if total_tagihan <= 0:
-        raise ValueError("Total tagihan harus lebih dari 0.")
-    if jumlah_bayar <= 0 or jumlah_bayar > total_tagihan:
-        raise ValueError("Jumlah bayar harus lebih dari 0 dan tidak melebihi total tagihan.")
-
-    daftar_transaksi = muat_data_pembayaran(nama_file)
-    sisa_tagihan = round(total_tagihan - jumlah_bayar, 2)
-    status = "LUNAS" if sisa_tagihan == 0 else "DP (UANG MUKA)"
-    waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    transaksi_baru = {
-        "id_transaksi": f"TRX-{len(daftar_transaksi) + 1:04d}",
-        "nama_pelanggan": nama_pelanggan.strip(),
-        "deskripsi": deskripsi.strip() or "-",
-        "total_tagihan": round(total_tagihan, 2),
-        "total_dibayar": round(jumlah_bayar, 2),
-        "sisa_tagihan": sisa_tagihan,
-        "status": status,
-        "riwayat_pembayaran": [
-            {
-                "tanggal": waktu_sekarang,
-                "jenis": "Pelunasan Awal" if sisa_tagihan == 0 else "Uang Muka (DP)",
-                "nominal": round(jumlah_bayar, 2)
-            }
-        ]
-    }
-
-    daftar_transaksi.append(transaksi_baru)
-    simpan_data_pembayaran(daftar_transaksi, nama_file)
-    return transaksi_baru
-
-
-def proses_pelunasan(id_transaksi, jumlah_bayar, nama_file=DEFAULT_FILE):
-    """FITUR 2: Memproses pembayaran sisa tagihan / pelunasan transaksi."""
-    daftar_transaksi = muat_data_pembayaran(nama_file)
-    trx = next((t for t in daftar_transaksi if t["id_transaksi"].lower() == id_transaksi.lower()), None)
-
-    if not trx:
-        raise LookupError(f"Transaksi '{id_transaksi}' tidak ditemukan.")
-    if trx["status"] == "LUNAS":
-        raise ValueError("Transaksi ini sudah LUNAS.")
-    if jumlah_bayar <= 0 or jumlah_bayar > trx["sisa_tagihan"]:
-        raise ValueError(f"Nominal bayar harus antara Rp 1 dan Rp {trx['sisa_tagihan']:,.2f}.")
-
-    trx["total_dibayar"] = round(trx["total_dibayar"] + jumlah_bayar, 2)
-    trx["sisa_tagihan"] = round(trx["total_tagihan"] - trx["total_dibayar"], 2)
-    trx["status"] = "LUNAS" if trx["sisa_tagihan"] == 0 else "DP (UANG MUKA)"
-    trx["riwayat_pembayaran"].append({
-        "tanggal": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "jenis": "Pelunasan" if trx["sisa_tagihan"] == 0 else "Cicilan DP",
-        "nominal": round(jumlah_bayar, 2)
-    })
-
-    simpan_data_pembayaran(daftar_transaksi, nama_file)
-    return trx
-
-
-def tampilkan_struk(trx):
-    """Menampilkan rincian transaksi setelah diproses."""
-    print("\n" + "=" * 45)
-    print(f"ID Transaksi  : {trx['id_transaksi']} ({trx['status']})")
-    print(f"Pelanggan     : {trx['nama_pelanggan']} - {trx['deskripsi']}")
-    print(f"Total Tagihan : Rp {trx['total_tagihan']:,.2f}")
-    print(f"Sudah Dibayar : Rp {trx['total_dibayar']:,.2f}")
-    print(f"Sisa Tagihan  : Rp {trx['sisa_tagihan']:,.2f}")
-    print("=" * 45 + "\n")
-
-
 def input_angka_valid(pesan, minimal=0.0):
-    """Validasi input numerik dari pengguna."""
+    """Memastikan input pengguna berupa angka valid."""
     while True:
         try:
-            nilai = float(input(pesan))
+            nilai = float(input(pesan).strip().replace(",", "."))
             if nilai < minimal:
                 print(f"[Error] Nilai minimal adalah {minimal}.")
                 continue
             return nilai
         except ValueError:
-            print("[Error] Masukkan angka yang valid.")
+            print("[Error] Masukkan angka yang valid!")
 
 
-def jalankan_menu_pembayaran(nama_file=DEFAULT_FILE):
-    """Antarmuka CLI dengan 2 fitur utama."""
-    while True:
-        print("=== SISTEM MANAJEMEN PEMBAYARAN ===")
-        print("1. Catat Pembayaran Baru (DP / Lunas)")
-        print("2. Proses Pelunasan Tagihan")
-        print("0. Keluar")
-
-        pilihan = input("Pilih menu (0-2): ").strip()
-
-        if pilihan == "1":
-            try:
-                nama = input("Nama Pelanggan          : ").strip()
-                deskripsi = input("Deskripsi Pesanan       : ").strip()
-                harga = input_angka_valid("Harga Dasar (Rp)        : ", minimal=1)
-                diskon = input_angka_valid("Diskon (Rp)             : ", minimal=0)
-                pajak = input_angka_valid("Pajak (%)               : ", minimal=0)
-
-                total = hitung_total_pembayaran(harga, pajak, diskon)
-                print(f"--> Total Tagihan: Rp {total:,.2f}")
-
-                bayar = input_angka_valid("Nominal Bayar Sekarang  : ", minimal=1)
-                hasil = catat_pembayaran_baru(nama, deskripsi, total, bayar, nama_file)
-                print("[Sukses] Transaksi baru berhasil dicatat!")
-                tampilkan_struk(hasil)
-            except ValueError as e:
-                print(f"[Error] {e}\n")
-
-        elif pilihan == "2":
-            daftar = muat_data_pembayaran(nama_file)
-            belum_lunas = [t for t in daftar if t["status"] != "LUNAS"]
-
-            if not belum_lunas:
-                print("\n[Info] Tidak ada tagihan yang belum lunas.\n")
-                continue
-
-            print("\nDaftar Tagihan Belum Lunas:")
-            for t in belum_lunas:
-                print(f"- {t['id_transaksi']} | {t['nama_pelanggan']} | Sisa: Rp {t['sisa_tagihan']:,.2f}")
-
-            id_trx = input("\nMasukkan ID Transaksi   : ").strip()
-            bayar = input_angka_valid("Nominal Pelunasan (Rp)  : ", minimal=1)
-
-            try:
-                hasil = proses_pelunasan(id_trx, bayar, nama_file)
-                print("[Sukses] Pelunasan berhasil diproses!")
-                tampilkan_struk(hasil)
-            except (ValueError, LookupError) as e:
-                print(f"[Error] {e}\n")
-
-        elif pilihan == "0":
-            print("Sistem pembayaran ditutup.")
+def perbarui_status_order(id_order, status_baru):
+    """Memperbarui status order di orders.json secara otomatis saat lunas."""
+    daftar_order = baca_order()
+    for order in daftar_order:
+        if order["id"] == id_order:
+            order["status"] = status_baru
+            simpan_order(daftar_order)
             break
 
+
+def tampilkan_struk(trx):
+    """Menampilkan struk pembayaran lengkap dengan rincian order."""
+    print("\n" + "=" * 46)
+    print("               STRUK PEMBAYARAN               ")
+    print("=" * 46)
+    print(f"ID Transaksi  : {trx['id_transaksi']}")
+    print(f"ID Order      : {trx.get('id_order', '-')}")
+    print(f"Pelanggan     : {trx['nama_pelanggan']}")
+    print(f"Layanan       : {trx.get('layanan', '-')} ({trx.get('berat_kg', 0)} kg)")
+    print("-" * 46)
+    print(f"Total Tagihan : Rp {trx['total_tagihan']:,.0f}")
+    print(f"Total Dibayar : Rp {trx['total_dibayar']:,.0f}")
+    print(f"Sisa Tagihan  : Rp {trx['sisa_tagihan']:,.0f}")
+    print(f"Status        : {trx['status']}")
+    print("-" * 46)
+    print("Riwayat Pembayaran:")
+    for idx, item in enumerate(trx["riwayat_pembayaran"], start=1):
+        print(f"  {idx}. [{item['tanggal']}] {item['jenis']} - Rp {item['nominal']:,.0f}")
+    print("=" * 46 + "\n")
+
+
+def fitur_proses_pembayaran(nama_file=DEFAULT_FILE):
+    """FITUR 1: Mengambil data dari Order berdasarkan ID, lalu memproses bayar (DP / Lunas)."""
+    print("\n=== PROSES PEMBAYARAN ORDER ===")
+    daftar_order = baca_order()
+    daftar_payment = muat_data_pembayaran(nama_file)
+
+    if not daftar_order:
+        print("[Info] Belum ada data order di sistem.\n")
+        return
+
+    print("Daftar Order Tersedia:")
+    for o in daftar_order:
+        print(f"- ID: {o['id']} | {o['nama_pelanggan']} | {o['layanan']} | Total: Rp {o['total']:,.0f} | Status: {o['status']}")
+
+    id_order = input("\nMasukkan ID Order: ").strip()
+    if id_order.isdigit():
+        id_order = id_order.zfill(3)
+
+    order_ditemukan = next((o for o in daftar_order if o["id"] == id_order), None)
+    if not order_ditemukan:
+        print(f"[Error] Order dengan ID '{id_order}' tidak ditemukan.\n")
+        return
+
+    # Menggunakan .get("id_order") agar aman meskipun ada data lama di payments.json
+    trx_existing = next((p for p in daftar_payment if p.get("id_order") == id_order), None)
+
+    if trx_existing and trx_existing["status"] == "LUNAS":
+        print("[Info] Order ini sudah berstatus LUNAS.")
+        tampilkan_struk(trx_existing)
+        return
+
+    waktu_sekarang = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    if not trx_existing:
+        total_tagihan = float(order_ditemukan["total"])
+        print(f"\nPelanggan     : {order_ditemukan['nama_pelanggan']}")
+        print(f"Layanan       : {order_ditemukan['layanan']} ({order_ditemukan['berat_kg']} kg)")
+        print(f"Total Tagihan : Rp {total_tagihan:,.0f}")
+
+        bayar = input_angka_valid("Masukkan Nominal Bayar (DP / Lunas): Rp ", minimal=1)
+        if bayar > total_tagihan:
+            print(f"[Error] Nominal bayar melebihi total tagihan (Rp {total_tagihan:,.0f}).\n")
+            return
+
+        sisa = round(total_tagihan - bayar, 2)
+        status_bayar = "LUNAS" if sisa == 0 else "DP (UANG MUKA)"
+
+        transaksi_baru = {
+            "id_transaksi": f"TRX-{len(daftar_payment) + 1:04d}",
+            "id_order": order_ditemukan["id"],
+            "nama_pelanggan": order_ditemukan["nama_pelanggan"],
+            "layanan": order_ditemukan["layanan"],
+            "berat_kg": order_ditemukan["berat_kg"],
+            "total_tagihan": total_tagihan,
+            "total_dibayar": bayar,
+            "sisa_tagihan": sisa,
+            "status": status_bayar,
+            "riwayat_pembayaran": [
+                {
+                    "tanggal": waktu_sekarang,
+                    "jenis": "Pelunasan Awal" if sisa == 0 else "Uang Muka (DP)",
+                    "nominal": bayar
+                }
+            ]
+        }
+
+        daftar_payment.append(transaksi_baru)
+        simpan_data_pembayaran(daftar_payment, nama_file)
+
+        if sisa == 0:
+            perbarui_status_order(id_order, "Selesai / Lunas")
+
+        print("\n[Sukses] Pembayaran berhasil diproses!")
+        tampilkan_struk(transaksi_baru)
+
+    else:
+        sisa_sebelumnya = trx_existing["sisa_tagihan"]
+        print(f"\n[Info] Order ini memiliki catatan DP sebelumnya.")
+        print(f"Sudah Dibayar : Rp {trx_existing['total_dibayar']:,.0f}")
+        print(f"Sisa Tagihan  : Rp {sisa_sebelumnya:,.0f}")
+
+        bayar = input_angka_valid("Masukkan Nominal Pelunasan: Rp ", minimal=1)
+        if bayar > sisa_sebelumnya:
+            print(f"[Error] Nominal melebihi sisa tagihan (Rp {sisa_sebelumnya:,.0f}).\n")
+            return
+
+        trx_existing["total_dibayar"] = round(trx_existing["total_dibayar"] + bayar, 2)
+        trx_existing["sisa_tagihan"] = round(trx_existing["total_tagihan"] - trx_existing["total_dibayar"], 2)
+        trx_existing["status"] = "LUNAS" if trx_existing["sisa_tagihan"] == 0 else "DP (UANG MUKA)"
+        trx_existing["riwayat_pembayaran"].append({
+            "tanggal": waktu_sekarang,
+            "jenis": "Pelunasan" if trx_existing["sisa_tagihan"] == 0 else "Cicilan DP",
+            "nominal": bayar
+        })
+
+        simpan_data_pembayaran(daftar_payment, nama_file)
+
+        if trx_existing["sisa_tagihan"] == 0:
+            perbarui_status_order(id_order, "Selesai / Lunas")
+
+        print("\n[Sukses] Pelunasan berhasil diperbarui!")
+        tampilkan_struk(trx_existing)
+
+
+def fitur_cetak_struk(nama_file=DEFAULT_FILE):
+    """FITUR 2: Mencari dan mencetak ulang struk berdasarkan ID Order atau ID Transaksi."""
+    print("\n=== CETAK / LIHAT STRUK PEMBAYARAN ===")
+    daftar_payment = muat_data_pembayaran(nama_file)
+
+    if not daftar_payment:
+        print("[Info] Belum ada riwayat pembayaran tersimpan.\n")
+        return
+
+    print("Daftar Riwayat Transaksi:")
+    for p in daftar_payment:
+        print(f"- {p['id_transaksi']} (Order: {p.get('id_order', '-')}) | {p['nama_pelanggan']} | Status: {p['status']}")
+
+    kata_kunci = input("\nMasukkan ID Order (misal: 001) atau ID Transaksi (misal: TRX-0001): ").strip()
+    if kata_kunci.isdigit():
+        kata_kunci = kata_kunci.zfill(3)
+
+    trx = next(
+        (p for p in daftar_payment if p.get("id_order") == kata_kunci or p["id_transaksi"].lower() == kata_kunci.lower()),
+        None
+    )
+
+    if not trx:
+        print(f"[Error] Data pembayaran untuk '{kata_kunci}' tidak ditemukan.\n")
+        return
+
+    tampilkan_struk(trx)
+
+
+def payment_menu(nama_file=DEFAULT_FILE):
+    """Menu utama modul Payment (dapat dipanggil dari main.py)."""
+    while True:
+        print("\n================================")
+        print("       PAYMENT MANAGEMENT       ")
+        print("================================")
+        print("1. Proses Pembayaran (via ID Order)")
+        print("2. Lihat / Cetak Struk Pembayaran")
+        print("0. Kembali ke Menu Utama")
+        print("================================")
+        pilihan = input("Pilih Menu: ").strip()
+
+        if pilihan == "1":
+            fitur_proses_pembayaran(nama_file)
+        elif pilihan == "2":
+            fitur_cetak_struk(nama_file)
+        elif pilihan == "0":
+            break
         else:
-            print("[Error] Pilihan tidak valid. Pilih 0, 1, atau 2.\n")
+            print("Pilihan tidak valid, silakan coba lagi.")
 
 
 if __name__ == "__main__":
-    jalankan_menu_pembayaran()
+    payment_menu()
