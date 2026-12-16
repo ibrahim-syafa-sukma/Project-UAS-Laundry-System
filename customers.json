@@ -16,5 +16,11 @@
         "nama": "DImas",
         "no_hp": "62132454623",
         "alamat": "Denapsar"
+    },
+    {
+        "id": "004",
+        "nama": "dimas",
+        "no_hp": "08123456789",
+        "alamat": "denpasar"
     }
 ]
