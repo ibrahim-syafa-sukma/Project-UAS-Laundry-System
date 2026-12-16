@@ -14,7 +14,7 @@ def baca_data(nama_file):
 
 def rupiah(angka):
     try:
-        return "Rp " + f"{int(float(angka)):,}".replace(",", ".")
+        return "Rp " + f"{(float(angka)):,}".replace(",", ".")
     except (TypeError, ValueError):
         return f"Rp {angka}"
 
