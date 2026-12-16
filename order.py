@@ -1,13 +1,13 @@
 # Data order laundry
 nama_pelanggan = "Surya"
-layanan = "cuci_komplit"   # pilihan: "cuci_komplit", "cuci_kering", "setrika"
+layanan = "cuci_komplit"   
 berat_kg = 5.5
-is_member = True           # True untuk member, False untuk non-member
-is_express = True          # True untuk layanan express (+Rp 10.000), False untuk reguler
+is_member = True           
+is_express = True          
 
 print("=== PROSES ORDER LAUNDRY ===")
 
-# 1. Menentukan harga per kg menggunakan if / elif / else
+
 if layanan == "cuci_komplit":
     harga_kg = 7000
     label_layanan = "Cuci Komplit"
@@ -26,14 +26,14 @@ else:
     label_layanan = "Cuci Komplit"
     hari_proses = 2
 
-# 2. Validasi berat cucian
+
 if berat_kg <= 0:
     print("Berat tidak valid, diatur ke 1 kg.")
     berat_kg = 1.0
 
 biaya_cucian = harga_kg * berat_kg
 
-# 3. Cek biaya antar-jemput dengan if / else
+
 if berat_kg >= 5:
     ongkir = 0
     status_ongkir = "Gratis (berat minimal 5 kg)"
@@ -41,7 +41,6 @@ else:
     ongkir = 5000
     status_ongkir = "Rp 5.000"
 
-# 4. Cek diskon member dengan if / else
 if is_member:
     diskon = 5000
     status_member = "Member (Diskon Rp 5.000)"
@@ -49,7 +48,7 @@ else:
     diskon = 0
     status_member = "Bukan Member"
 
-# 5. Fitur baru: Layanan Express (biaya tambahan & percepatan proses)
+
 if is_express:
     biaya_express = 10000
     status_express = "Express (+Rp 10.000)"
@@ -61,7 +60,7 @@ else:
 
 total_bayar = biaya_cucian + ongkir + biaya_express - diskon
 
-# 6. Mencetak hasil order dengan print()
+
 print("\n--- STRUK ORDER LAUNDRY ---")
 print("Nama Pelanggan :", nama_pelanggan)
 print("Status         :", status_member)
