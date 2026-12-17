@@ -1,48 +1,6 @@
 [
     {
         "id_transaksi": "TRX-0001",
-        "nama_pelanggan": "alma",
-        "deskripsi": "baju 1kg",
-        "total_tagihan": 15750.0,
-        "total_dibayar": 15750.0,
-        "sisa_tagihan": 0.0,
-        "status": "LUNAS",
-        "riwayat_pembayaran": [
-            {
-                "tanggal": "2026-12-09 13:48:34",
-                "jenis": "Uang Muka (DP)",
-                "nominal": 10000.0
-            },
-            {
-                "tanggal": "2026-12-09 13:48:57",
-                "jenis": "Pelunasan",
-                "nominal": 5750.0
-            }
-        ]
-    },
-    {
-        "id_transaksi": "TRX-0002",
-        "nama_pelanggan": "alma",
-        "deskripsi": "baju 1kg",
-        "total_tagihan": 14990.0,
-        "total_dibayar": 14990.0,
-        "sisa_tagihan": 0.0,
-        "status": "LUNAS",
-        "riwayat_pembayaran": [
-            {
-                "tanggal": "2026-12-16 13:59:13",
-                "jenis": "Uang Muka (DP)",
-                "nominal": 10000.0
-            },
-            {
-                "tanggal": "2026-12-16 13:59:55",
-                "jenis": "Pelunasan",
-                "nominal": 4990.0
-            }
-        ]
-    },
-    {
-        "id_transaksi": "TRX-0003",
         "id_order": "001",
         "nama_pelanggan": "DImas",
         "layanan": "Cuci Setrika",
@@ -65,7 +23,7 @@
         ]
     },
     {
-        "id_transaksi": "TRX-0004",
+        "id_transaksi": "TRX-0002",
         "id_order": "004",
         "nama_pelanggan": "dimas",
         "layanan": "Cuci Setrika",
@@ -79,6 +37,29 @@
                 "tanggal": "2026-12-17 08:02",
                 "jenis": "Pelunasan Awal",
                 "nominal": 35000.0
+            }
+        ]
+    },
+    {
+        "id_transaksi": "TRX-0003",
+        "id_order": "002",
+        "nama_pelanggan": "dimas",
+        "layanan": "Cuci Setrika",
+        "berat_kg": 3.0,
+        "total_tagihan": 21000.0,
+        "total_dibayar": 21000.0,
+        "sisa_tagihan": 0.0,
+        "status": "LUNAS",
+        "riwayat_pembayaran": [
+            {
+                "tanggal": "2026-12-17 13:44",
+                "jenis": "Uang Muka (DP)",
+                "nominal": 20000.0
+            },
+            {
+                "tanggal": "2026-12-17 13:44",
+                "jenis": "Pelunasan",
+                "nominal": 1000.0
             }
         ]
     }

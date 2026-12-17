@@ -7,7 +7,6 @@ DEFAULT_FILE = "payments.json"
 
 
 def muat_data_pembayaran(nama_file=DEFAULT_FILE):
-    """Membaca data transaksi pembayaran dari file JSON."""
     if not os.path.exists(nama_file):
         return []
     try:
@@ -19,7 +18,6 @@ def muat_data_pembayaran(nama_file=DEFAULT_FILE):
 
 
 def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
-    """Menyimpan daftar transaksi pembayaran ke dalam file JSON."""
     try:
         with open(nama_file, "w", encoding="utf-8") as file:
             json.dump(daftar_transaksi, file, indent=4, ensure_ascii=False)
@@ -30,7 +28,6 @@ def simpan_data_pembayaran(daftar_transaksi, nama_file=DEFAULT_FILE):
 
 
 def input_angka_valid(pesan, minimal=0.0):
-    """Memastikan input pengguna berupa angka valid."""
     while True:
         try:
             nilai = float(input(pesan).strip().replace(",", "."))
@@ -43,7 +40,6 @@ def input_angka_valid(pesan, minimal=0.0):
 
 
 def perbarui_status_order(id_order, status_baru):
-    """Memperbarui status order di orders.json secara otomatis saat lunas."""
     daftar_order = baca_order()
     for order in daftar_order:
         if order["id"] == id_order:
@@ -53,7 +49,6 @@ def perbarui_status_order(id_order, status_baru):
 
 
 def tampilkan_struk(trx):
-    """Menampilkan struk pembayaran lengkap dengan rincian order."""
     print("\n" + "=" * 46)
     print("               STRUK PEMBAYARAN               ")
     print("=" * 46)
@@ -74,7 +69,6 @@ def tampilkan_struk(trx):
 
 
 def fitur_proses_pembayaran(nama_file=DEFAULT_FILE):
-    """FITUR 1: Mengambil data dari Order berdasarkan ID, lalu memproses bayar (DP / Lunas)."""
     print("\n=== PROSES PEMBAYARAN ORDER ===")
     daftar_order = baca_order()
     daftar_payment = muat_data_pembayaran(nama_file)
@@ -96,7 +90,7 @@ def fitur_proses_pembayaran(nama_file=DEFAULT_FILE):
         print(f"[Error] Order dengan ID '{id_order}' tidak ditemukan.\n")
         return
 
-    # Menggunakan .get("id_order") agar aman meskipun ada data lama di payments.json
+
     trx_existing = next((p for p in daftar_payment if p.get("id_order") == id_order), None)
 
     if trx_existing and trx_existing["status"] == "LUNAS":
@@ -178,7 +172,6 @@ def fitur_proses_pembayaran(nama_file=DEFAULT_FILE):
 
 
 def fitur_cetak_struk(nama_file=DEFAULT_FILE):
-    """FITUR 2: Mencari dan mencetak ulang struk berdasarkan ID Order atau ID Transaksi."""
     print("\n=== CETAK / LIHAT STRUK PEMBAYARAN ===")
     daftar_payment = muat_data_pembayaran(nama_file)
 
@@ -207,7 +200,6 @@ def fitur_cetak_struk(nama_file=DEFAULT_FILE):
 
 
 def payment_menu(nama_file=DEFAULT_FILE):
-    """Menu utama modul Payment (dapat dipanggil dari main.py)."""
     while True:
         print("\n================================")
         print("       PAYMENT MANAGEMENT       ")
