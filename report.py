@@ -1,46 +1,49 @@
-import json
 from datetime import datetime
 
+from customer import baca_data as baca_pelanggan
+from order import baca_order
+from payment import muat_data_pembayaran
 
-def baca_data(nama_file):
-    try:
-        with open(nama_file, "r") as file:
-            data = json.load(file)
-            return data
-    except FileNotFoundError:
-        return []
-    except json.JSONDecodeError:
-        return []
 
 def rupiah(angka):
     try:
-        return "Rp " + f"{(float(angka)):,}".replace(",", ".")
+        return "Rp " + f"{float(angka):,.0f}".replace(",", ".")
     except (TypeError, ValueError):
         return f"Rp {angka}"
 
 
+def cari_no_hp(id_pelanggan, data_pelanggan):
+    for pelanggan in data_pelanggan:
+        if pelanggan["id"] == id_pelanggan:
+            return pelanggan["no_hp"]
+    return "-"
+
+
+
 def siapkan_transaksi():
-    pesanan = baca_data("orders.json")
-    pembayaran = baca_data("payments.json")
+    pesanan = baca_order()                
+    pembayaran = muat_data_pembayaran()    
+    pelanggan = baca_pelanggan()           
     hasil = []
 
     for order in pesanan:
         id_pesanan = order["id"]
-        status_bayar = "Belum Lunas"
+        status_bayar = "Belum Bayar"
         total_bayar = 0
+        sisa = float(order["total"])
 
         for payment in pembayaran:
-            if payment["id_pesanan"] == id_pesanan:
-                status_bayar = payment["status_pembayaran"]
-                total_bayar += payment["jumlah_bayar"]
-
-        try:
-            sisa = max(float(order["total"]) - total_bayar, 0)
-        except (TypeError, ValueError):
-            sisa = 0
+            if payment.get("id_order") == id_pesanan:
+                total_bayar = payment["total_dibayar"]
+                sisa = payment["sisa_tagihan"]
+                if payment["status"] == "LUNAS":
+                    status_bayar = "Lunas"
+                else:
+                    status_bayar = "DP (Uang Muka)"
 
         hasil.append({
             "order": order,
+            "no_hp": cari_no_hp(order.get("id_pelanggan"), pelanggan),
             "status": status_bayar,
             "total_bayar": total_bayar,
             "sisa": sisa,
@@ -56,7 +59,7 @@ def bangun_laporan(transaksi, judul, tampilkan_detail=True):
     baris.append("       LAPORAN TRANSAKSI LAUNDRY")
     baris.append(f"       {judul}")
     baris.append("===================================")
-    baris.append("Dibuat pada: " + datetime.now().strftime("%D-%M-%Y %H:%M:%S"))
+    baris.append("Dibuat pada: " + datetime.now().strftime("%d-%m-%Y %H:%M:%S"))
 
     if len(transaksi) == 0:
         baris.append("Tidak ada transaksi.")
@@ -68,13 +71,15 @@ def bangun_laporan(transaksi, judul, tampilkan_detail=True):
         baris.append("-----------------------------------")
         for t in transaksi:
             order = t["order"]
-            baris.append(f"ID Pesanan : {order['id']}")
-            baris.append(f"Pelanggan  : {order['nama_pelanggan']}")
-            baris.append(f"Layanan    : {order['layanan']}")
-            baris.append(f"Berat      : {order['berat']} kg")
-            baris.append(f"Total      : {rupiah(order['total'])}")
-            baris.append(f"Pembayaran : {t['status']}")
-            baris.append(f"Sisa Tagihan: {rupiah(t['sisa'])}")
+            baris.append(f"ID Pesanan   : {order['id']}")
+            baris.append(f"ID Pelanggan : {order.get('id_pelanggan', '-')}")
+            baris.append(f"Pelanggan    : {order['nama_pelanggan']}")
+            baris.append(f"No. HP       : {t['no_hp']}")
+            baris.append(f"Layanan      : {order['layanan']}")
+            baris.append(f"Berat        : {order['berat_kg']} kg")
+            baris.append(f"Total        : {rupiah(order['total'])}")
+            baris.append(f"Pembayaran   : {t['status']}")
+            baris.append(f"Sisa Tagihan : {rupiah(t['sisa'])}")
             baris.append("-----------------------------------")
 
     total_pesanan = len(transaksi)
@@ -96,7 +101,7 @@ def bangun_laporan(transaksi, judul, tampilkan_detail=True):
 
 
 def simpan_laporan(baris):
-    nama_file = "laporan_" + datetime.now().strftime("%Y-%M-%D_%H%M%S") + ".txt"
+    nama_file = "laporan_" + datetime.now().strftime("%Y-%m-%d_%H%M%S") + ".txt"
     with open(nama_file, "w", encoding="utf-8") as file:
         file.write("\n".join(baris) + "\n")
     print(f"\nLaporan berhasil disimpan ke file: {nama_file}")
@@ -110,7 +115,7 @@ def tampilkan_laporan():
     laporan_terakhir = None  
 
     while True:
-        transaksi = siapkan_transaksi()  
+        transaksi = siapkan_transaksi()  # dimuat ulang agar data selalu terbaru
 
         print("\n========== MENU LAPORAN ==========")
         print("1. Tampilkan semua transaksi")
@@ -118,7 +123,7 @@ def tampilkan_laporan():
         print("3. Cari berdasarkan nama pelanggan")
         print("4. Ringkasan saja")
         print("5. Simpan laporan terakhir ke file .txt")
-        print("0. Keluar")
+        print("0. Kembali ke Menu Utama")
         print("==================================")
         pilihan = input("Pilih menu: ").strip()
 
@@ -155,11 +160,11 @@ def tampilkan_laporan():
             simpan_laporan(laporan_terakhir)
 
         elif pilihan == "0":
-            print("Keluar dari menu laporan.")
+            print("Kembali ke menu utama.")
             break
 
         else:
-            print("Pilihan tidak valid, masukkan angka 0-6.")
+            print("Pilihan tidak valid, masukkan angka 0-5.")
 
 
 if __name__ == "__main__":

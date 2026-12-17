@@ -1,0 +1,58 @@
+
+===================================
+       LAPORAN TRANSAKSI LAUNDRY
+       SEMUA TRANSAKSI
+===================================
+Dibuat pada: 17-12-2026 08:03:10
+
+DAFTAR TRANSAKSI
+-----------------------------------
+ID Pesanan   : 001
+ID Pelanggan : 003
+Pelanggan    : DImas
+No. HP       : 62132454623
+Layanan      : Cuci Setrika
+Berat        : 3.0 kg
+Total        : Rp 21.000
+Pembayaran   : Lunas
+Sisa Tagihan : Rp 0
+-----------------------------------
+ID Pesanan   : 002
+ID Pelanggan : 004
+Pelanggan    : dimas
+No. HP       : 08123456789
+Layanan      : Cuci Setrika
+Berat        : 3.0 kg
+Total        : Rp 21.000
+Pembayaran   : Belum Bayar
+Sisa Tagihan : Rp 21.000
+-----------------------------------
+ID Pesanan   : 003
+ID Pelanggan : 002
+Pelanggan    : Dimas
+No. HP       : 0812346678
+Layanan      : Setrika Saja
+Berat        : 6.0 kg
+Total        : Rp 24.000
+Pembayaran   : Belum Bayar
+Sisa Tagihan : Rp 24.000
+-----------------------------------
+ID Pesanan   : 004
+ID Pelanggan : 004
+Pelanggan    : dimas
+No. HP       : 08123456789
+Layanan      : Cuci Setrika
+Berat        : 5.0 kg
+Total        : Rp 35.000
+Pembayaran   : Lunas
+Sisa Tagihan : Rp 0
+-----------------------------------
+
+RINGKASAN LAPORAN
+-----------------------------------
+Total Pesanan       : 4
+Pesanan Lunas       : 2
+Belum Lunas         : 2
+Total Pendapatan    : Rp 56.000
+Total Sisa Tagihan  : Rp 45.000
+===================================

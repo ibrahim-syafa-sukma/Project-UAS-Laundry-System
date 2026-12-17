@@ -63,5 +63,23 @@
                 "nominal": 6000.0
             }
         ]
+    },
+    {
+        "id_transaksi": "TRX-0004",
+        "id_order": "004",
+        "nama_pelanggan": "dimas",
+        "layanan": "Cuci Setrika",
+        "berat_kg": 5.0,
+        "total_tagihan": 35000.0,
+        "total_dibayar": 35000.0,
+        "sisa_tagihan": 0.0,
+        "status": "LUNAS",
+        "riwayat_pembayaran": [
+            {
+                "tanggal": "2026-12-17 08:02",
+                "jenis": "Pelunasan Awal",
+                "nominal": 35000.0
+            }
+        ]
     }
 ]
