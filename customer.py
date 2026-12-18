@@ -75,23 +75,6 @@ def tambah_pelanggan():
     print("ID pelanggan:", id_baru)
 
 
-# ===== FITUR TAMBAHAN 1: LIHAT DAFTAR PELANGGAN =====
-def tampilkan_pelanggan():
-    print("=== DAFTAR PELANGGAN ===")
-    data_pelanggan = baca_data()
-
-    if len(data_pelanggan) == 0:
-        print("Belum ada data pelanggan.")
-        return
-
-    print("ID".ljust(6) + "Nama".ljust(20) + "No. HP".ljust(15) + "Alamat")
-    print("-" * 60)
-    for pelanggan in data_pelanggan:
-        print(pelanggan["id"].ljust(6) + pelanggan["nama"].ljust(20) + pelanggan["no_hp"].ljust(15) + pelanggan["alamat"])
-    print("-" * 60)
-    print("Total pelanggan:", len(data_pelanggan))
-
-
 # ===== FITUR TAMBAHAN 2: HAPUS PELANGGAN =====
 def hapus_pelanggan():
     print("=== HAPUS PELANGGAN ===")
@@ -136,8 +119,7 @@ def customer_menu():
         print("       CUSTOMER MANAGEMENT")
         print("================================")
         print("1. Tambah Pelanggan")
-        print("2. Lihat Daftar Pelanggan")
-        print("3. Hapus Pelanggan")
+        print("2. Hapus Pelanggan")
         print("0. Kembali ke Menu Utama")
         print("================================")
         pilihan = input("Pilih Menu: ").strip()
@@ -145,8 +127,6 @@ def customer_menu():
         if pilihan == "1":
             tambah_pelanggan()
         elif pilihan == "2":
-            tampilkan_pelanggan()
-        elif pilihan == "3":
             hapus_pelanggan()
         elif pilihan == "0":
             break
