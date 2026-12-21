@@ -133,7 +133,5 @@ def customer_menu():
         else:
             print("Pilihan tidak valid, silakan coba lagi.")
 
-
-# dijalankan hanya kalau file ini dibuka langsung (python customer.py)
 if __name__ == "__main__":
     customer_menu()
