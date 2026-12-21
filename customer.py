@@ -75,7 +75,7 @@ def tambah_pelanggan():
     print("ID pelanggan:", id_baru)
 
 
-# ===== FITUR TAMBAHAN 2: HAPUS PELANGGAN =====
+
 def hapus_pelanggan():
     print("=== HAPUS PELANGGAN ===")
     data_pelanggan = baca_data()
@@ -86,7 +86,7 @@ def hapus_pelanggan():
 
     id_cari = input("Masukkan ID pelanggan yang akan dihapus: ").strip()
     if id_cari.isdigit():
-        id_cari = id_cari.zfill(3)   # ketik 1 otomatis jadi 001
+        id_cari = id_cari.zfill(3)   
 
     pelanggan_dihapus = None
     for pelanggan in data_pelanggan:
@@ -112,7 +112,7 @@ def hapus_pelanggan():
         print("Penghapusan dibatalkan.")
 
 
-# ===== MENU: supaya semua fitur bisa dipilih =====
+
 def customer_menu():
     while True:
         print("\n================================")
