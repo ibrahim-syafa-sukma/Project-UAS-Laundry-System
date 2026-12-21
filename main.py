@@ -6,7 +6,7 @@ from report import tampilkan_laporan
 
 def main():
     while True:
-        print("\n================================")
+        print("================================")
         print("     SISTEM MANAJEMEN LAUNDRY")
         print("================================")
         print("1. Customer")
